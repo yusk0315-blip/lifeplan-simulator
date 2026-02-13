@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>かんたんライフプラン｜資産推移＆キャッシュフロー</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+  :root{
+    --bg1:#0b1220; --bg2:#13243e; --card:#0f1b30cc; --card2:#0f1b30f2;
+    --text:#e9eefc; --muted:#aab6d6; --line:#23365c; --accent:#7dd3fc; --accent2:#a78bfa;
+    --good:#86efac; --bad:#fda4af; --warn:#fdba74;
+    --shadow: 0 14px 40px rgba(0,0,0,.35);
+    --radius:18px;
+  }
+  body{
+    margin:0; color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    background:
+      radial-gradient(1200px 800px at 20% 10%, rgba(125,211,252,.25), transparent 60%),
+      radial-gradient(900px 700px at 85% 20%, rgba(167,139,250,.22), transparent 55%),
+      radial-gradient(1100px 900px at 50% 90%, rgba(34,197,94,.12), transparent 60%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:18px 14px 40px;}
+  .hero{
+    display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+    padding:18px; border-radius:var(--radius); background:linear-gradient(135deg, rgba(125,211,252,.14), rgba(167,139,250,.12));
+    border:1px solid rgba(125,211,252,.25); box-shadow:var(--shadow);
+  }
+  .hero h1{margin:0; font-size:22px; letter-spacing:.2px}
+  .hero p{margin:6px 0 0; color:var(--muted); line-height:1.55; font-size:13px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .chip{font-size:12px; color:var(--muted); border:1px solid rgba(255,255,255,.10); padding:6px 10px; border-radius:999px; background:rgba(15,27,48,.55)}
+  .grid{display:grid; gap:14px; margin-top:14px}
+  @media(min-width:980px){ .grid{grid-template-columns: 420px 1fr;} }
+  .card{
+    background:linear-gradient(180deg, var(--card), var(--card2));
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:14px;
+  }
+  .card h2{margin:0 0 10px; font-size:15px; color:#f3f6ff; letter-spacing:.2px}
+  .sectionTitle{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .small{font-size:12px; color:var(--muted)}
+  .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+  .row3{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px}
+  @media(max-width:520px){ .row, .row3{grid-template-columns: 1fr} }
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+  input, select{
+    width:100%; box-sizing:border-box; border-radius:12px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(5,10,20,.35);
+    color:var(--text);
+    padding:10px 10px;
+    outline:none;
+  }
+  input:focus, select:focus{border-color:rgba(125,211,252,.55); box-shadow:0 0 0 3px rgba(125,211,252,.10)}
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+  button{
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+    padding:10px 12px;
+    background:rgba(125,211,252,.14);
+    color:var(--text);
+    cursor:pointer;
+  }
+  button.primary{background:linear-gradient(135deg, rgba(125,211,252,.25), rgba(167,139,250,.22)); border-color:rgba(125,211,252,.35)}
+  button.ghost{background:rgba(255,255,255,.05)}
+  button:active{transform:translateY(1px)}
+  details{
+    margin-top:10px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:14px;
+    background:rgba(15,27,48,.40);
+    padding:10px 12px;
+  }
+  summary{cursor:pointer; color:#dfe7ff; font-size:13px}
+  .hint{font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5}
+  .kpi{
+    display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px
+  }
+  @media(max-width:740px){ .kpi{grid-template-columns:1fr} }
+  .kpiBox{
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:16px;
+    background:rgba(5,10,20,.25);
+    padding:12px;
+  }
+  .kpiBox .t{font-size:12px; color:var(--muted)}
+  .kpiBox .v{font-size:20px; margin-top:6px}
+  .kpiBox .s{font-size:12px; margin-top:6px; color:var(--muted)}
+  .ok{color:var(--good)} .ng{color:var(--bad)} .wn{color:var(--warn)}
+  .charts{display:grid; gap:14px}
+  canvas{width:100% !important; height:320px !important;}
+  .foot{margin-top:12px; font-size:12px; color:var(--muted); line-height:1.6}
+  .badge{font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--muted)}
+  .badge b{color:rgba(233,238,252,.95); font-weight:700}
+  .inline{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .pillRow{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0 10px}
+  .pill{font-size:11px; padding:6px 10px; border-radius:999px; background:rgba(125,211,252,.10); border:1px solid rgba(125,211,252,.20); color:rgba(233,238,252,.9)}
+  .pill.gray{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); color:var(--muted)}
+  .right{margin-left:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>ライフプラン（資産推移＆キャッシュフロー）</h1>
+      
+      <div class="chips">
+        <div class="chip">資産推移：3シナリオ</div>
+        <div class="chip">キャッシュフロー：収入↑ 支出↓</div>
+        <div class="chip">固定費：内訳入力OK</div>
+      </div>
+    </div>
+    <div class="inline">
+      <span class="badge">v <b id="version">2.0</b></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- INPUT -->
+    <div class="card">
+      <div class="sectionTitle">
+        <h2>① 入力（まず必須だけ）</h2>
+        <span class="small">単位：万円・年・％</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>開始年齢</label>
+          <input id="startAge" type="number" min="18" max="80" value="32">
+        </div>
+        <div>
+          <label>最終年齢</label>
+          <input id="endAge" type="number" min="40" max="110" value="90">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>現在の資産（貯金＋投資）</label>
+          <input id="assets0" type="number" min="0" step="10" value="200">
+        </div>
+        <div>
+          <label>毎月の手取り収入</label>
+          <input id="incomeM" type="number" min="0" step="1" value="45">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>毎月の変動費（食費・日用品・娯楽など）</label>
+          <input id="variableM" type="number" min="0" step="1" value="12">
+        </div>
+        <div>
+          <label>毎月の積立投資</label>
+          <input id="investM" type="number" min="0" step="1" value="5">
+        </div>
+      </div>
+
+      <details open>
+        <summary>固定費の内訳（入力すると自動合計）</summary>
+        
+        <div class="row">
+          <div><label>保険</label><input id="fixInsurance" type="number" min="0" step="0.5" value="0"></div>
+          <div><label>サブスク</label><input id="fixSub" type="number" min="0" step="0.5" value="0"></div>
+        </div>
+        <div class="row">
+          <div><label>通信（スマホ/ネット）</label><input id="fixNet" type="number" min="0" step="0.5" value="0"></div>
+          <div><label>光熱（電気/ガス/水道）</label><input id="fixUtil" type="number" min="0" step="0.5" value="0"></div>
+        </div>
+        <div class="row">
+          <div><label>車の維持（税/保険/駐車場など）</label><input id="fixCarKeep" type="number" min="0" step="0.5" value="0"></div>
+          <div><label>その他固定</label><input id="fixOther" type="number" min="0" step="0.5" value="0"></div>
+        </div>
+        <div class="pillRow">
+          <div class="pill gray">固定費合計：<b id="fixedSumLabel">0</b> 万円/月</div>
+          <div class="pill gray right">生活費合計（固定＋変動）：<b id="livingSumLabel">12</b> 万円/月</div>
+        </div>
+      </details>
+
+      <details>
+        <summary>ローン（必要な人だけ）</summary>
+        
+        <div class="row">
+          <div>
+            <label>住宅ローン：残り年数</label>
+            <input id="homeYears" type="number" min="0" max="60" value="37">
+          </div>
+          <div>
+            <label>住宅ローン：月々返済</label>
+            <input id="homePayM" type="number" min="0" step="1" value="10">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>車ローン：残り年数</label>
+            <input id="carYears" type="number" min="0" max="15" value="5">
+          </div>
+          <div>
+            <label>車ローン：月々返済</label>
+            <input id="carPayM" type="number" min="0" step="1" value="5">
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>子ども/教育費（人数対応・かんたん）</summary>
+        <div class="row">
+          <div>
+            <label>子どもの人数</label>
+            <select id="childCount">
+              <option value="0">0人</option>
+              <option value="1">1人</option>
+              <option value="2" selected>2人</option>
+              <option value="3">3人</option>
+              <option value="4">4人</option>
+            </select>
+          </div>
+          <div>
+            <label>教育費プラン（目安）</label>
+            <select id="eduPlan">
+              <option value="public">公立中心（控えめ）</option>
+              <option value="mixed" selected>混合（ふつう）</option>
+              <option value="private">私立多め（高め）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="childrenAges" class="row"></div>
+
+        <details>
+          <summary>（上級）教育費を自分で決める</summary>
+          
+          <div class="row">
+            <div><label>小</label><input id="eduE" type="number" min="0" step="0.5" placeholder="例 2"></div>
+            <div><label>中</label><input id="eduJ" type="number" min="0" step="0.5" placeholder="例 3"></div>
+          </div>
+          <div class="row">
+            <div><label>高</label><input id="eduH" type="number" min="0" step="0.5" placeholder="例 5"></div>
+            <div><label>大</label><input id="eduU" type="number" min="0" step="0.5" placeholder="例 8"></div>
+          </div>
+        </details>
+      </details>
+
+      <details>
+        <summary>シナリオ設定（利回り・物価）</summary>
+        <div class="row">
+          <div>
+            <label>標準：運用利回り（年率%）</label>
+            <input id="rBase" type="number" step="0.1" value="4.0">
+          </div>
+          <div>
+            <label>物価上昇（年率%）</label>
+            <input id="infl" type="number" step="0.1" value="1.0">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>楽観：利回り（年率%）</label>
+            <input id="rUp" type="number" step="0.1" value="6.0">
+          </div>
+          <div>
+            <label>悲観：利回り（年率%）</label>
+            <input id="rDown" type="number" step="0.1" value="2.0">
+          </div>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button class="primary" id="calcBtn">計算する</button>
+        <button class="ghost" id="resetBtn">入力を初期化</button>
+        <button class="ghost" id="exportBtn">CSV出力</button>
+      </div>
+
+      
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="card">
+      <div class="sectionTitle">
+        <h2>② 結果（まずここだけ見ればOK）</h2>
+        <span class="small" id="status">未計算</span>
+      </div>
+
+      <div class="kpi">
+        <div class="kpiBox">
+          <div class="t">最終資産（標準）</div>
+          <div class="v" id="kpiEnd">—</div>
+          <div class="s" id="kpiEndSub">—</div>
+        </div>
+        <div class="kpiBox">
+          <div class="t">最小資産（標準）</div>
+          <div class="v" id="kpiMin">—</div>
+          <div class="s" id="kpiMinSub">—</div>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpiBox">
+          <div class="t">住宅ローン完済</div>
+          <div class="v" id="kpiHome">—</div>
+          <div class="s">（残り年数ベース）</div>
+        </div>
+        <div class="kpiBox">
+          <div class="t">車ローン完済</div>
+          <div class="v" id="kpiCar">—</div>
+          <div class="s">（残り年数ベース）</div>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpiBox">
+          <div class="t">教育費ピーク（合算）</div>
+          <div class="v" id="kpiEdu">—</div>
+          <div class="s">（子ども設定がある場合）</div>
+        </div>
+        <div class="kpiBox">
+          <div class="t">注意</div>
+          <div class="v" id="kpiWarn">—</div>
+          <div class="s">資産がマイナスは生活破綻サイン</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div>
+          <div class="inline" style="justify-content:space-between; margin:6px 0 2px">
+            <div class="small">資産推移（3シナリオ）</div>
+            <div class="small">単位：万円</div>
+          </div>
+          <div class="pillRow" id="assetTopLabels">
+            <div class="pill gray">住宅完済：—</div>
+            <div class="pill gray">車完済：—</div>
+            <div class="pill gray">教育ピーク：—</div>
+          </div>
+          <canvas id="assetChart"></canvas>
+        </div>
+        <div>
+          <div class="inline" style="justify-content:space-between; margin:6px 0 2px">
+            <div class="small">キャッシュフロー（標準）</div>
+            <div class="small">収入↑ 支出↓ / 年額（万円）</div>
+          </div>
+          <div class="pillRow" id="cfTopLabels">
+            <div class="pill gray">住宅完済：—</div>
+            <div class="pill gray">車完済：—</div>
+            <div class="pill gray">教育ピーク：—</div>
+          </div>
+          <canvas id="cfChart"></canvas>
+        </div>
+      </div>
+
+      <details style="margin-top:14px">
+        <summary>全年齢の一覧（CSV出力と同じ内容）</summary>
+        
+        <div id="tableWrap" class="hint">—</div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* ========= helpers ========= */
+const yen = (x)=> {
+  if (!isFinite(x)) return "—";
+  const s = Math.round(x).toLocaleString('ja-JP');
+  return s + " 万円";
+};
+const clamp = (v, a, b)=> Math.min(b, Math.max(a, v));
+const n = (id)=> {
+  const el = document.getElementById(id);
+  const v = (el.value ?? "").toString().trim();
+  if (v === "") return NaN;
+  const num = Number(v);
+  return isFinite(num) ? num : NaN;
+};
+const vStr = (id)=> document.getElementById(id).value;
+
+let lastRows = null;
+let assetChart = null;
+let cfChart = null;
+
+/* ========= education presets ========= */
+function eduPreset(plan){
+  if (plan === "public") return {E:1.5, J:2.5, H:3.5, U:5.5};
+  if (plan === "private") return {E:3.0, J:4.5, H:6.5, U:10.0};
+  return {E:2.0, J:3.0, H:5.0, U:8.0}; // mixed
+}
+function getEduMonthly(){
+  const plan = eduPreset(vStr("eduPlan"));
+  const E = isNaN(n("eduE")) ? plan.E : n("eduE");
+  const J = isNaN(n("eduJ")) ? plan.J : n("eduJ");
+  const H = isNaN(n("eduH")) ? plan.H : n("eduH");
+  const U = isNaN(n("eduU")) ? plan.U : n("eduU");
+  return {E,J,H,U};
+}
+
+/* ========= children UI ========= */
+function childAgeSelect(id, defaultValue){
+  const ages = [];
+  ages.push(`<option value="-1">未設定</option>`);
+  for(let i=0;i<=18;i++) ages.push(`<option value="${i}">${i}歳</option>`);
+  return `
+    <div>
+      <label>${id}人目（現在年齢）</label>
+      <select id="childAge_${id}">
+        ${ages.join("")}
+      </select>
+    </div>`;
+}
+function rebuildChildrenAges(){
+  const cnt = Number(vStr("childCount"));
+  const wrap = document.getElementById("childrenAges");
+  wrap.innerHTML = "";
+  if (cnt <= 0){
+    wrap.innerHTML = ``;
+    wrap.className = "row";
+    return;
+  }
+  wrap.className = cnt >= 2 ? "row" : "row";
+  let html = "";
+  for (let i=1; i<=cnt; i++){
+    html += childAgeSelect(i, 3);
+  }
+  wrap.innerHTML = html;
+
+  // defaults: 1人目=3歳, 2人目=0歳, 3人目=-1, 4人目=-1
+  for (let i=1;i<=cnt;i++){
+    const el = document.getElementById(`childAge_${i}`);
+    if (!el) continue;
+    if (i===1) el.value = "3";
+    else if (i===2) el.value = "0";
+    else el.value = "-1";
+    el.addEventListener("change", updateFixedLabels);
+  }
+}
+
+/* ========= fixed cost sum ========= */
+function fixedSum(){
+  const ids = ["fixInsurance","fixSub","fixNet","fixUtil","fixCarKeep","fixOther"];
+  return ids.reduce((acc,id)=> acc + (isNaN(n(id))?0:Math.max(0,n(id))), 0);
+}
+function livingSum(){
+  const v = isNaN(n("variableM"))?0:Math.max(0,n("variableM"));
+  return fixedSum() + v;
+}
+function updateFixedLabels(){
+  document.getElementById("fixedSumLabel").textContent = fixedSum().toFixed(1).replace(/\.0$/,"");
+  document.getElementById("livingSumLabel").textContent = livingSum().toFixed(1).replace(/\.0$/,"");
+}
+
+/* ========= model ========= */
+function getChildrenAges(startAge){
+  const cnt = Number(vStr("childCount"));
+  const ages = [];
+  for (let i=1; i<=cnt; i++){
+    const el = document.getElementById(`childAge_${i}`);
+    if (!el) continue;
+    const a = Number(el.value);
+    if (a >= 0) ages.push(a);
+  }
+  return ages; // current ages
+}
+
+function simulate(rAnnual){
+  const startAge = clamp(n("startAge"), 18, 90);
+  const endAge = clamp(n("endAge"), startAge+1, 110);
+
+  const assets0 = Math.max(0, n("assets0"));
+  const incomeM0 = Math.max(0, n("incomeM"));
+  const investM0 = Math.max(0, n("investM"));
+
+  const infl = Math.max(0, n("infl"))/100;
+
+  const homeYears = Math.max(0, Math.round(n("homeYears")));
+  const homePayM = Math.max(0, n("homePayM"));
+  const carYears = Math.max(0, Math.round(n("carYears")));
+  const carPayM = Math.max(0, n("carPayM"));
+
+  const children = getChildrenAges(startAge);
+  const edu = getEduMonthly();
+
+  // finish ages (display)
+  const homeFinish = homeYears>0 ? (startAge + homeYears - 1) : null;
+  const carFinish  = carYears>0 ? (startAge + carYears - 1) : null;
+
+  const r = Math.max(-0.99, rAnnual/100);
+  const rows = [];
+
+  let assets = assets0;
+  let minAssets = assets0;
+  let minAge = startAge;
+
+  let eduPeak = {age:null, annual:0};
+
+  for(let age = startAge; age <= endAge; age++){
+    const t = age - startAge;
+    const inflMul = Math.pow(1+infl, t);
+
+    const incomeY = incomeM0 * 12; // 名目固定（必要なら後で拡張）
+    const livingY = livingSum() * 12 * inflMul;
+
+    // loans (stop when finished)
+    const homeY = (homeYears>0 && age <= homeFinish) ? homePayM*12 : 0;
+    const carY  = (carYears>0 && age <= carFinish) ? carPayM*12 : 0;
+
+    // education (sum across children)
+    let eduY = 0;
+    if(children.length){
+      for (const c0 of children){
+        const cAge = c0 + t;
+        if (cAge >= 6 && cAge <= 12) eduY += edu.E*12;
+        else if (cAge >= 13 && cAge <= 15) eduY += edu.J*12;
+        else if (cAge >= 16 && cAge <= 18) eduY += edu.H*12;
+        else if (cAge >= 19 && cAge <= 22) eduY += edu.U*12;
+      }
+      if (eduY > eduPeak.annual){ eduPeak = {age: age, annual: eduY}; }
+    }
+
+    const investY = investM0 * 12; // simplified
+
+    const expenseY = livingY + homeY + carY + eduY + investY;
+    const netY = incomeY - expenseY;
+
+    assets = (assets + netY) * (1+r);
+
+    if (assets < minAssets){ minAssets = assets; minAge = age; }
+
+    rows.push({ age, incomeY, livingY, homeY, carY, eduY, investY, netY, assets });
+  }
+
+  return {
+    startAge, endAge,
+    homeFinish, carFinish,
+    eduPeakAge: eduPeak.age, eduPeakAnnual: eduPeak.annual,
+    minAssets, minAge,
+    endAssets: rows[rows.length-1]?.assets ?? assets0,
+    rows
+  };
+}
+
+/* ========= charts ========= */
+function drawCharts(base, up, down){
+  const labels = base.rows.map(r=> r.age);
+
+  if (assetChart) assetChart.destroy();
+  assetChart = new Chart(document.getElementById("assetChart"), {
+    type:"line",
+    data:{
+      labels,
+      datasets:[
+        {label:"悲観", data: down.rows.map(r=>r.assets), borderWidth:2, tension:.25},
+        {label:"標準", data: base.rows.map(r=>r.assets), borderWidth:3, tension:.25},
+        {label:"楽観", data: up.rows.map(r=>r.assets), borderWidth:2, tension:.25},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{labels:{color:"rgba(233,238,252,.85)"}},
+        tooltip:{callbacks:{label:(ctx)=> `${ctx.dataset.label}: ${yen(ctx.parsed.y)}`}},
+      },
+      scales:{
+        x:{ticks:{color:"rgba(170,182,214,.85)"}, grid:{color:"rgba(35,54,92,.35)"}},
+        y:{ticks:{color:"rgba(170,182,214,.85)"}, grid:{color:"rgba(35,54,92,.35)"}}
+      }
+    }
+  });
+
+  const incomeY = base.rows.map(r=> r.incomeY);
+  const expenseY = base.rows.map(r=> -(r.livingY + r.homeY + r.carY + r.eduY + r.investY));
+  const netY = base.rows.map(r=> r.incomeY - (r.livingY + r.homeY + r.carY + r.eduY + r.investY));
+
+  if (cfChart) cfChart.destroy();
+  cfChart = new Chart(document.getElementById("cfChart"), {
+    type:"bar",
+    data:{
+      labels,
+      datasets:[
+        {label:"収入（年額）", data: incomeY, borderWidth:0},
+        {label:"支出（年額）", data: expenseY, borderWidth:0},
+        {label:"収支（年額）", data: netY, type:"line", borderWidth:2, tension:.25, pointRadius:0}
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{labels:{color:"rgba(233,238,252,.85)"}},
+        tooltip:{callbacks:{label:(ctx)=> `${ctx.dataset.label}: ${yen(ctx.parsed.y)}`}},
+      },
+      scales:{
+        x:{stacked:true, ticks:{color:"rgba(170,182,214,.85)"}, grid:{color:"rgba(35,54,92,.35)"}},
+        y:{stacked:false, ticks:{color:"rgba(170,182,214,.85)"}, grid:{color:"rgba(35,54,92,.35)"}}
+      }
+    }
+  });
+}
+
+/* ========= UI ========= */
+function setText(id, text){
+  document.getElementById(id).textContent = text;
+}
+function setTopLabels(res){
+  const home = res.homeFinish===null ? "—" : `${res.homeFinish}歳`;
+  const car  = res.carFinish===null  ? "—" : `${res.carFinish}歳`;
+  const edu  = res.eduPeakAge===null ? "—" : `${res.eduPeakAge}歳`;
+  document.getElementById("assetTopLabels").innerHTML =
+    `<div class="pill gray">住宅完済：<b>${home}</b></div>
+     <div class="pill gray">車完済：<b>${car}</b></div>
+     <div class="pill gray">教育ピーク：<b>${edu}</b></div>`;
+  document.getElementById("cfTopLabels").innerHTML =
+    `<div class="pill gray">住宅完済：<b>${home}</b></div>
+     <div class="pill gray">車完済：<b>${car}</b></div>
+     <div class="pill gray">教育ピーク：<b>${edu}</b></div>`;
+}
+
+function buildTable(rows){
+  const head = ``;
+  const slice = (arr)=> arr.slice(0,5).concat(arr.length>10 ? [{sep:true}] : []).concat(arr.slice(Math.max(0, arr.length-5)));
+  const view = slice(rows);
+
+  let html = head + `<div style="overflow:auto; margin-top:8px"><table style="width:100%; border-collapse:collapse; font-size:12px">
+  <thead><tr style="text-align:right">
+    <th style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">年齢</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">収入</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">生活費</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">住宅</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">車</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">教育</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">積立</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">収支</th>
+    <th style="padding:6px; border-bottom:1px solid rgba(255,255,255,.10)">資産</th>
+  </tr></thead><tbody>`;
+
+  for (const r of view){
+    if (r.sep){
+      html += `<tr><td colspan="9" style="padding:8px; color:rgba(170,182,214,.8); text-align:center">…</td></tr>`;
+      continue;
+    }
+    html += `<tr style="text-align:right">
+      <td style="text-align:left; padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${r.age}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.incomeY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.livingY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.homeY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.carY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.eduY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.investY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.netY)}</td>
+      <td style="padding:6px; border-bottom:1px solid rgba(255,255,255,.06)">${yen(r.assets)}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div>`;
+  document.getElementById("tableWrap").innerHTML = html;
+}
+
+function exportCSV(rows){
+  const header = ["age","incomeY","livingY","homeY","carY","eduY","investY","netY","assets"];
+  const lines = [header.join(",")];
+  rows.forEach(r=>{
+    lines.push([r.age,r.incomeY,r.livingY,r.homeY,r.carY,r.eduY,r.investY,r.netY,r.assets].join(","));
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lifeplan.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function run(){
+  updateFixedLabels();
+  const base = simulate(n("rBase"));
+  const up = simulate(n("rUp"));
+  const down = simulate(n("rDown"));
+
+  lastRows = base.rows;
+
+  setText("kpiEnd", yen(base.endAssets));
+  setText("kpiEndSub", `楽観：${yen(up.endAssets)} / 悲観：${yen(down.endAssets)}`);
+  setText("kpiMin", yen(base.minAssets));
+  setText("kpiMinSub", `${base.minAge}歳で最小`);
+  setText("kpiHome", base.homeFinish===null ? "—" : `${base.homeFinish}歳`);
+  setText("kpiCar",  base.carFinish===null ? "—" : `${base.carFinish}歳`);
+  setText("kpiEdu", base.eduPeakAge===null ? "—" : `${base.eduPeakAge}歳（年${yen(base.eduPeakAnnual)}）`);
+
+  let warn = "OK";
+  if (base.minAssets < 0) warn = "赤字あり";
+  else if (base.minAssets < 50) warn = "余裕小";
+  setText("kpiWarn", warn);
+
+  setTopLabels(base);
+  drawCharts(base, up, down);
+  buildTable(base.rows);
+  document.getElementById("status").textContent = `計算済み（標準利回り ${n("rBase").toFixed(1)}% / 物価 ${n("infl").toFixed(1)}%）`;
+}
+
+function resetDefaults(){
+  document.getElementById("startAge").value = 32;
+  document.getElementById("endAge").value = 90;
+  document.getElementById("assets0").value = 200;
+  document.getElementById("incomeM").value = 45;
+  document.getElementById("variableM").value = 12;
+  document.getElementById("investM").value = 5;
+
+  // fixed breakdown defaults
+  ["fixInsurance","fixSub","fixNet","fixUtil","fixCarKeep","fixOther"].forEach(id=> document.getElementById(id).value = 0);
+
+  document.getElementById("homeYears").value = 37;
+  document.getElementById("homePayM").value = 10;
+  document.getElementById("carYears").value = 5;
+  document.getElementById("carPayM").value = 5;
+
+  document.getElementById("childCount").value = 2;
+  document.getElementById("eduPlan").value = "mixed";
+  ["eduE","eduJ","eduH","eduU"].forEach(id=> document.getElementById(id).value="");
+
+  document.getElementById("rBase").value = 4.0;
+  document.getElementById("rUp").value = 6.0;
+  document.getElementById("rDown").value = 2.0;
+  document.getElementById("infl").value = 1.0;
+
+  rebuildChildrenAges();
+  updateFixedLabels();
+
+  document.getElementById("status").textContent = "未計算";
+  document.getElementById("tableWrap").textContent = "—";
+  ["kpiEnd","kpiEndSub","kpiMin","kpiMinSub","kpiHome","kpiCar","kpiEdu","kpiWarn"].forEach(id=> setText(id,"—"));
+  document.getElementById("assetTopLabels").innerHTML = `<div class="pill gray">住宅完済：—</div><div class="pill gray">車完済：—</div><div class="pill gray">教育ピーク：—</div>`;
+  document.getElementById("cfTopLabels").innerHTML = `<div class="pill gray">住宅完済：—</div><div class="pill gray">車完済：—</div><div class="pill gray">教育ピーク：—</div>`;
+
+  if (assetChart) assetChart.destroy();
+  if (cfChart) cfChart.destroy();
+  assetChart = null; cfChart = null;
+  lastRows = null;
+}
+
+document.getElementById("calcBtn").addEventListener("click", run);
+document.getElementById("resetBtn").addEventListener("click", resetDefaults);
+document.getElementById("exportBtn").addEventListener("click", ()=> {
+  if (!lastRows) { alert("先に計算してください"); return; }
+  exportCSV(lastRows);
+});
+
+["childCount","eduPlan","variableM","fixInsurance","fixSub","fixNet","fixUtil","fixCarKeep","fixOther"].forEach(id=>{
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("change", ()=>{
+    if (id==="childCount") rebuildChildrenAges();
+    updateFixedLabels();
+  });
+  el.addEventListener("input", updateFixedLabels);
+});
+
+// initial
+resetDefaults();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+
+</body>
+</html>
