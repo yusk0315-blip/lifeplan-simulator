@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <title>3年計画ダッシュボード</title>
+  <style>
+    :root { --bg:#f5f7fb; --panel:#ffffff; --ink:#162033; --muted:#667085; --line:#e6eaf0; --accent:#2563eb; --success:#15803d; }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+    .wrap{max-width:760px;margin:0 auto;padding:20px 16px 88px}.hero{padding:12px 2px 18px}.hero h1{font-size:26px;line-height:1.25;margin:0 0 6px}.hero p{margin:0;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(16,24,40,.03)}.wide{grid-column:1/-1}.label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em}.num{font-size:25px;font-weight:800;margin-top:4px}.sub{font-size:12px;color:var(--muted);margin-top:4px}.progress{height:11px;border-radius:99px;background:#edf1f7;overflow:hidden;margin-top:12px}.bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .3s}.section{margin-top:18px}.section h2{font-size:18px;margin:0 0 10px}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:700;color:var(--muted)}input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:16px;color:var(--ink)}.actions{display:flex;gap:10px;margin-top:12px}.btn{border:0;border-radius:12px;padding:12px 15px;font-size:14px;font-weight:800;cursor:pointer}.primary{background:var(--accent);color:#fff}.ghost{background:#eaf0ff;color:#1949aa}.todo{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.todo:last-child{border-bottom:0}.todo input{width:21px;height:21px;accent-color:var(--success)}.todo label{font-size:15px;flex:1}.done label{text-decoration:line-through;color:var(--muted)}.pill{font-size:11px;border-radius:999px;padding:4px 8px;background:#ecfdf3;color:var(--success);font-weight:800}.note{font-size:13px;color:var(--muted);line-height:1.6;margin:0}.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(245,247,251,.94);backdrop-filter:blur(8px);padding:10px 16px;border-top:1px solid var(--line)}.footer-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.status{font-size:12px;color:var(--muted)}@media (max-width:480px){.num{font-size:22px}.form{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero"><h1>3年計画ダッシュボード</h1><p>住宅ローン以外を減らしながら、資産も増やすための毎日用ページ。</p></header>
+    <section class="grid" aria-label="サマリー">
+      <div class="card"><div class="label">いまの資産合計</div><div id="assets" class="num">¥0</div><div class="sub">現金 + 投資</div></div>
+      <div class="card"><div class="label">住宅以外の残債</div><div id="debt" class="num">¥0</div><div class="sub">ここを3年でゼロへ</div></div>
+      <div class="card wide"><div class="label">資産目標への進捗</div><div id="goalText" class="num">¥0 / ¥0</div><div class="progress"><div id="goalBar" class="bar" style="width:0%"></div></div><div id="goalSub" class="sub">目標を入力すると進捗が出ます</div></div>
+      <div class="card wide"><div class="label">住宅ローン以外を消すまで</div><div id="days" class="num">--日</div><div id="dateSub" class="sub">期限を入力してください</div></div>
+    </section>
+    <section class="section"><h2>数字を更新</h2><div class="card"><div class="form">
+      <div class="field"><label for="cash">現金</label><input id="cash" type="number" inputmode="numeric" min="0" step="10000"></div>
+      <div class="field"><label for="invest">投資残高</label><input id="invest" type="number" inputmode="numeric" min="0" step="10000"></div>
+      <div class="field"><label for="debtInput">住宅以外の残債</label><input id="debtInput" type="number" inputmode="numeric" min="0" step="10000"></div>
+      <div class="field"><label for="monthly">毎月の投資額</label><input id="monthly" type="number" inputmode="numeric" min="0" step="1000"></div>
+      <div class="field"><label for="target">資産目標</label><input id="target" type="number" inputmode="numeric" min="0" step="100000"></div>
+      <div class="field"><label for="deadline">完済目標日</label><input id="deadline" type="date"></div>
+    </div><div class="actions"><button class="btn primary" id="save">保存する</button><button class="btn ghost" id="reset">初期値に戻す</button></div></div></section>
+    <section class="section"><h2>今日の最低ライン</h2><div class="card" id="todos"></div></section>
+    <section class="section"><h2>使い方</h2><div class="card"><p class="note">数字は月1回だけ更新。毎日は「最低ライン」を付けるだけでOK。100点を狙わず、投資・勉強・運動を止めないための画面です。入力内容はこの端末のブラウザ内にだけ保存されます。</p></div></section>
+  </main>
+  <div class="footer"><div class="footer-inner"><span id="status" class="status">未保存</span><strong id="today"></strong></div></div>
+  <script>
+    const key='threeYearPlanDashboard';
+    const defaults={cash:2470000,invest:2700000,debt:0,monthly:50000,target:10000000,deadline:'2029-06-30',todos:{study:false,squat:false,money:false}};
+    const todoItems=[['study','行政書士を30分でも進める','勉強'],['squat','スクワット50回 or ジム','運動'],['money','家計・投資を1回だけ確認','お金']];
+    const yen=n=>new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(Number(n)||0);
+    const load=()=>({...defaults,...(JSON.parse(localStorage.getItem(key)||'{}'))}); let state=load();
+    function setInputs(){cash.value=state.cash;invest.value=state.invest;debtInput.value=state.debt;monthly.value=state.monthly;target.value=state.target;deadline.value=state.deadline}
+    function render(){const total=(+state.cash||0)+(+state.invest||0);assets.textContent=yen(total);debt.textContent=yen(state.debt);goalText.textContent=`${yen(total)} / ${yen(state.target)}`;const pct=state.target?Math.max(0,Math.min(100,total/state.target*100)):0;goalBar.style.width=pct+'%';goalSub.textContent=`達成率 ${pct.toFixed(1)}% ・ 毎月 ${yen(state.monthly)} を積立中`;const end=new Date(state.deadline+'T00:00:00');const now=new Date();now.setHours(0,0,0,0);const d=Math.ceil((end-now)/86400000);days.textContent=Number.isFinite(d)?(d>=0?`${d}日`:'期限を過ぎています'):'--日';dateSub.textContent=state.deadline?`目標日：${state.deadline.replaceAll('-','/')}`:'目標日を入力してください';todos.innerHTML=todoItems.map(([id,label,tag])=>`<div class="todo ${state.todos[id]?'done':''}"><input id="${id}" type="checkbox" ${state.todos[id]?'checked':''}><label for="${id}">${label}</label><span class="pill">${tag}</span></div>`).join('');todoItems.forEach(([id])=>document.getElementById(id).addEventListener('change',e=>{state.todos[id]=e.target.checked;persist();render()}));today.textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date())}
+    function persist(){localStorage.setItem(key,JSON.stringify(state));status.textContent='保存しました';setTimeout(()=>status.textContent='この端末に保存中',1400)}
+    save.addEventListener('click',()=>{state={...state,cash:+cash.value||0,invest:+invest.value||0,debt:+debtInput.value||0,monthly:+monthly.value||0,target:+target.value||0,deadline:deadline.value||''};persist();render()});reset.addEventListener('click',()=>{if(confirm('初期値に戻しますか？')){state={...defaults,todos:{...defaults.todos}};persist();setInputs();render()}});setInputs();render();
+  </script>
+</body>
+</html>
